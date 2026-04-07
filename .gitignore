@@ -1,10 +1,65 @@
-node_modules
+# -----------------------------------------------------------------------
+# Dependencies
+# -----------------------------------------------------------------------
+node_modules/
+
+# -----------------------------------------------------------------------
+# Playwright test output — generated on every run, never committed
+# -----------------------------------------------------------------------
 /test-results/
 /playwright-report/
 /blob-report/
 /playwright/.cache/
 /screens/
+
+# -----------------------------------------------------------------------
+# Playwright CLI session files
+# -----------------------------------------------------------------------
 /.playwright-cli/
+traces/
+
+# -----------------------------------------------------------------------
+# Feature 2 — Self-Healing: runtime files written by scripts/heal.ts
+# -----------------------------------------------------------------------
+
+# PR payload written at runtime by heal.ts — consumed by CI, never committed
+.heal-pr-payload.json
+
+# Temp locator-check script written and deleted by heal.ts
+# Kept here in case the script crashes before cleanup
+.heal-check.cjs
+
+# -----------------------------------------------------------------------
+# Auth / session state — contains live tokens, never commit
+# -----------------------------------------------------------------------
+auth.json
+*.auth-state.json
+storage-state*.json
+
+# -----------------------------------------------------------------------
+# Environment and secrets
+# -----------------------------------------------------------------------
 .env
 *.env
+.env.local
+.env.*.local
+
+# -----------------------------------------------------------------------
+# Logs
+# -----------------------------------------------------------------------
 *.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# -----------------------------------------------------------------------
+# OS and editor noise
+# -----------------------------------------------------------------------
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln

@@ -1,27 +1,174 @@
 name: Playwright Tests
+
 on:
   push:
     branches: [main, master]
   pull_request:
     branches: [main, master]
+
 jobs:
+  # ---------------------------------------------------------------------------
+  # Job 1: test
+  # Runs the full Playwright test suite. Uploads all artifacts (report, traces,
+  # videos, screenshots) so the heal job can read them if tests fail.
+  # ---------------------------------------------------------------------------
   test:
+    name: Run Playwright Tests
     timeout-minutes: 60
     runs-on: ubuntu-latest
+
+    # Expose test outcome to the heal job via outputs
+    outputs:
+      tests_failed: ${{ steps.run_tests.outputs.tests_failed }}
+
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-node@v4
         with:
           node-version: lts/*
+
       - name: Install dependencies
         run: npm install -g yarn && yarn
+
       - name: Install Playwright Browsers
         run: yarn playwright install --with-deps
+
+      # Run tests and capture exit code without failing the job immediately.
+      # We need the job to continue so artifacts are uploaded even on failure,
+      # which the heal job requires to read error-context.md and .last-run.json.
       - name: Run Playwright tests
-        run: yarn ci
-      - uses: actions/upload-artifact@v4
+        id: run_tests
+        run: |
+          yarn test || echo "tests_failed=true" >> $GITHUB_OUTPUT
+        env:
+          CI: true
+
+      # Upload the HTML report — always, even on failure
+      - name: Upload Playwright HTML report
+        uses: actions/upload-artifact@v4
         if: ${{ !cancelled() }}
         with:
           name: playwright-report
           path: playwright-report/
           retention-days: 30
+
+      # Upload test-results (traces, videos, screenshots, error-context.md,
+      # .last-run.json) — the heal job reads these to identify broken locators
+      - name: Upload test results for healing
+        uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: test-results
+          path: test-results/
+          retention-days: 7
+
+      # Fail the job now if tests failed (after artifacts are safely uploaded)
+      - name: Fail if tests failed
+        if: steps.run_tests.outputs.tests_failed == 'true'
+        run: exit 1
+
+  # ---------------------------------------------------------------------------
+  # Job 2: heal
+  # Runs only when the test job fails. Downloads the test-results artifact,
+  # runs scripts/heal.ts to attempt locator healing, then opens a GitHub PR
+  # with the fixed POM files using the GitHub MCP server token.
+  # ---------------------------------------------------------------------------
+  heal:
+    name: Self-Heal Broken Locators
+    needs: test
+    # Only run when tests actually failed — not on lint failures or other errors
+    if: failure() && needs.test.outputs.tests_failed == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    # Write permission needed to create branches and PRs via GitHub MCP
+    permissions:
+      contents: write
+      pull-requests: write
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # Fetch full history so the heal branch can be pushed cleanly
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+
+      - name: Install dependencies
+        run: npm install -g yarn && yarn
+
+      - name: Install Playwright Browsers
+        # Needed so heal.ts can launch a browser to test fallback selectors
+        run: yarn playwright install chromium --with-deps
+
+      # Download the test-results artifact from the test job
+      - name: Download test results
+        uses: actions/download-artifact@v4
+        with:
+          name: test-results
+          path: test-results/
+
+      # Run the healing script — reads .last-run.json, tries fallback selectors,
+      # rewrites POM files, updates registry.json, writes healing log,
+      # and outputs .heal-pr-payload.json for the PR creation step
+      - name: Run heal script
+        id: heal
+        run: npm run heal
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        # Don't fail the workflow if healing itself fails — we still want to
+        # open an issue/PR with the NEEDS_MANUAL_REVIEW entries
+        continue-on-error: true
+
+      # If heal.ts produced a PR payload, create the branch + PR via GitHub CLI
+      # (GitHub CLI is pre-installed on ubuntu-latest runners)
+      - name: Create heal branch and open PR
+        if: hashFiles('.heal-pr-payload.json') != ''
+        run: |
+          # Read the payload written by heal.ts
+          BRANCH=$(node -e "const p=require('./.heal-pr-payload.json'); console.log(p.branch)")
+          TITLE=$(node -e "const p=require('./.heal-pr-payload.json'); console.log(p.title)")
+          BODY=$(node -e "const p=require('./.heal-pr-payload.json'); console.log(p.body)")
+
+          # Configure git identity for the commit
+          git config user.name  "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+
+          # Create and push the heal branch
+          git checkout -b "$BRANCH"
+          git add pages/ locator-registry/ healing-log/
+          git commit -m "$TITLE" || echo "Nothing to commit"
+          git push origin "$BRANCH"
+
+          # Open the PR using GitHub CLI
+          gh pr create \
+            --title "$TITLE" \
+            --body "$BODY" \
+            --base main \
+            --head "$BRANCH" \
+            --label "auto-heal"
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      # Upload the healing log as a CI artifact regardless of outcome
+      - name: Upload healing log
+        uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: healing-log
+          path: healing-log/
+          retention-days: 30
+
+      # If healing failed (NEEDS_MANUAL_REVIEW), open a GitHub issue
+      - name: Open issue for unhealed locators
+        if: steps.heal.outcome == 'failure'
+        run: |
+          gh issue create \
+            --title "[Heal Failed] Manual review required — see healing log" \
+            --body "The self-healing script could not fix all broken locators. Check the healing-log artifact from run ${{ github.run_id }} for NEEDS_MANUAL_REVIEW entries." \
+            --label "needs-manual-review"
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

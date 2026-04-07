@@ -1,0 +1,344 @@
+{
+  "_readme": "Locator registry for self-healing. Each entry maps a POM class → locator name → primary selector + ordered fallbacks. The healing script reads this file to try fallbacks when the primary selector breaks. Never remove fallback or healingHistory entries — they are the AI's memory.",
+
+  "SauceDemoPage": {
+    "_file": "pages/SauceDemoPage.ts",
+    "_url": "https://www.saucedemo.com",
+
+    "username": {
+      "primary": "getByPlaceholder('Username')",
+      "fallbacks": [
+        "getByLabel('Username')",
+        "locator('input[data-test=\"username\"]')",
+        "locator('input#user-name')"
+      ],
+      "healingHistory": []
+    },
+
+    "password": {
+      "primary": "getByPlaceholder('Password')",
+      "fallbacks": [
+        "getByLabel('Password')",
+        "locator('input[data-test=\"password\"]')",
+        "locator('input#password')"
+      ],
+      "healingHistory": []
+    },
+
+    "loginBtn": {
+      "primary": "getByRole('button', { name: 'Login' })",
+      "fallbacks": [
+        "locator('[data-test=\"login-button\"]')",
+        "locator('input[type=\"submit\"]')",
+        "locator('.login-button')"
+      ],
+      "healingHistory": []
+    },
+
+    "addToCartBtns": {
+      "primary": "locator('button[data-test*=\"add-to-cart\"]')",
+      "fallbacks": [
+        "getByRole('button', { name: /add to cart/i })",
+        "locator('.btn_inventory')"
+      ],
+      "healingHistory": []
+    },
+
+    "cartLink": {
+      "primary": "locator('.shopping_cart_link')",
+      "fallbacks": [
+        "getByRole('link', { name: /cart/i })",
+        "locator('[data-test=\"shopping-cart-link\"]')"
+      ],
+      "healingHistory": []
+    },
+
+    "cartBadge": {
+      "primary": "locator('.shopping_cart_link .shopping_cart_badge')",
+      "fallbacks": [
+        "locator('[data-test=\"shopping-cart-badge\"]')",
+        "locator('.shopping_cart_badge')"
+      ],
+      "healingHistory": []
+    },
+
+    "checkoutBtn": {
+      "primary": "getByRole('button', { name: 'Checkout' })",
+      "fallbacks": [
+        "locator('[data-test=\"checkout\"]')",
+        "locator('button.checkout_button')"
+      ],
+      "healingHistory": []
+    },
+
+    "firstName": {
+      "primary": "getByPlaceholder('First Name')",
+      "fallbacks": [
+        "getByLabel('First Name')",
+        "locator('[data-test=\"firstName\"]')",
+        "locator('input#first-name')"
+      ],
+      "healingHistory": []
+    },
+
+    "lastName": {
+      "primary": "getByPlaceholder('Last Name')",
+      "fallbacks": [
+        "getByLabel('Last Name')",
+        "locator('[data-test=\"lastName\"]')",
+        "locator('input#last-name')"
+      ],
+      "healingHistory": []
+    },
+
+    "postalCode": {
+      "primary": "getByPlaceholder('Zip/Postal Code')",
+      "fallbacks": [
+        "getByLabel('Zip/Postal Code')",
+        "locator('[data-test=\"postalCode\"]')",
+        "locator('input#postal-code')"
+      ],
+      "healingHistory": []
+    },
+
+    "continueBtn": {
+      "primary": "getByRole('button', { name: 'Continue' })",
+      "fallbacks": [
+        "locator('[data-test=\"continue\"]')",
+        "locator('input[type=\"submit\"]')"
+      ],
+      "healingHistory": []
+    },
+
+    "finishBtn": {
+      "primary": "getByRole('button', { name: 'Finish' })",
+      "fallbacks": [
+        "locator('[data-test=\"finish\"]')",
+        "locator('a.btn_action')"
+      ],
+      "healingHistory": []
+    },
+
+    "successHeader": {
+      "primary": "locator('[data-test=\"complete-header\"]')",
+      "fallbacks": [
+        "getByText('Thank you for your order')",
+        "locator('.complete-header')",
+        "locator('h2.complete-header')"
+      ],
+      "healingHistory": []
+    }
+  },
+
+  "InventoryPage": {
+    "_file": "pages/InventoryPage.ts",
+    "_url": "https://www.saucedemo.com/inventory.html",
+
+    "sortDropdown": {
+      "primary": "locator('[data-test=\"product-sort-container\"]')",
+      "fallbacks": [
+        "getByRole('combobox')",
+        "locator('select.product_sort_container')"
+      ],
+      "healingHistory": []
+    },
+
+    "addToCartButtons": {
+      "primary": "locator('button[data-test*=\"add-to-cart\"]')",
+      "fallbacks": [
+        "getByRole('button', { name: /add to cart/i })",
+        "locator('.btn_inventory')"
+      ],
+      "healingHistory": []
+    },
+
+    "cartLink": {
+      "primary": "locator('.shopping_cart_link')",
+      "fallbacks": [
+        "locator('[data-test=\"shopping-cart-link\"]')",
+        "getByRole('link', { name: /cart/i })"
+      ],
+      "healingHistory": []
+    },
+
+    "cartBadge": {
+      "primary": "locator('.shopping_cart_link .shopping_cart_badge')",
+      "fallbacks": [
+        "locator('[data-test=\"shopping-cart-badge\"]')",
+        "locator('.shopping_cart_badge')"
+      ],
+      "healingHistory": []
+    },
+
+    "itemNames": {
+      "primary": "locator('.inventory_item_name')",
+      "fallbacks": [
+        "locator('[data-test=\"inventory-item-name\"]')",
+        "getByRole('link', { name: /sauce labs/i })"
+      ],
+      "healingHistory": []
+    },
+
+    "cartItemNames": {
+      "primary": "locator('.cart_item .inventory_item_name')",
+      "fallbacks": [
+        "locator('[data-test=\"inventory-item-name\"]')",
+        "locator('.cart_item_label .inventory_item_name')"
+      ],
+      "healingHistory": []
+    }
+  },
+
+  "MCPDemoPage": {
+    "_file": "pages/MCPDemoPage.ts",
+    "_url": "https://www.saucedemo.com/inventory.html",
+
+    "sortDropdown": {
+      "primary": "locator('[data-test=\"product-sort-container\"]')",
+      "fallbacks": [
+        "getByRole('combobox')",
+        "locator('select.product_sort_container')"
+      ],
+      "healingHistory": []
+    },
+
+    "addToCartButtons": {
+      "primary": "locator('button[data-test*=\"add-to-cart\"]')",
+      "fallbacks": [
+        "getByRole('button', { name: /add to cart/i })",
+        "locator('.btn_inventory')"
+      ],
+      "healingHistory": []
+    },
+
+    "cartLink": {
+      "primary": "locator('.shopping_cart_link')",
+      "fallbacks": [
+        "locator('[data-test=\"shopping-cart-link\"]')",
+        "getByRole('link', { name: /cart/i })"
+      ],
+      "healingHistory": []
+    },
+
+    "cartBadge": {
+      "primary": "locator('.shopping_cart_link .shopping_cart_badge')",
+      "fallbacks": [
+        "locator('[data-test=\"shopping-cart-badge\"]')",
+        "locator('.shopping_cart_badge')"
+      ],
+      "healingHistory": []
+    }
+  },
+
+  "XFarmRegistrationPage": {
+    "_file": "pages/XFarmRegistrationPage.ts",
+    "_url": "https://app.xfarm.ag/#/login",
+
+    "cookieBanner": {
+      "primary": "getByRole('button', { name: /ok.*continue/i })",
+      "fallbacks": [
+        "getByRole('button', { name: 'Accept all' })",
+        "getByRole('button', { name: /accept/i })"
+      ],
+      "healingHistory": []
+    },
+
+    "registerWithEmailBtn": {
+      "primary": "getByRole('button', { name: 'Register with your email' })",
+      "fallbacks": [
+        "getByText('Register with your email')",
+        "locator('button:has-text(\"Register\")')"
+      ],
+      "healingHistory": []
+    },
+
+    "firstNameInput": {
+      "primary": "locator('input[name=\"firstName\"]')",
+      "fallbacks": [
+        "getByLabel('First name')",
+        "getByPlaceholder('First name')"
+      ],
+      "healingHistory": []
+    },
+
+    "lastNameInput": {
+      "primary": "locator('input[name=\"lastName\"]')",
+      "fallbacks": [
+        "getByLabel('Last name')",
+        "getByPlaceholder('Last name')"
+      ],
+      "healingHistory": []
+    },
+
+    "emailInput": {
+      "primary": "locator('input[name=\"username\"]')",
+      "fallbacks": [
+        "getByLabel('E-Mail')",
+        "getByPlaceholder('E-Mail')",
+        "locator('input[type=\"email\"]')"
+      ],
+      "healingHistory": []
+    },
+
+    "passwordInput": {
+      "primary": "locator('input[name=\"password\"]')",
+      "fallbacks": [
+        "getByLabel('Password')",
+        "locator('input[type=\"password\"]').first()"
+      ],
+      "healingHistory": []
+    },
+
+    "confirmPasswordInput": {
+      "primary": "locator('input[name=\"confirmpassword\"]')",
+      "fallbacks": [
+        "getByLabel('Confirm Password')",
+        "locator('input[type=\"password\"]').last()"
+      ],
+      "healingHistory": []
+    },
+
+    "farmNameInput": {
+      "primary": "locator('input[name=\"farmName\"]')",
+      "fallbacks": [
+        "getByLabel('Farm Name')",
+        "getByPlaceholder('Farm Name')"
+      ],
+      "healingHistory": []
+    },
+
+    "nationalityCombobox": {
+      "primary": "locator('input[name=\"nationality\"]')",
+      "fallbacks": [
+        "getByRole('combobox', { name: /nationality/i })",
+        "getByLabel('Nationality')"
+      ],
+      "healingHistory": []
+    },
+
+    "termsCheckbox": {
+      "primary": "getByRole('checkbox', { name: /I accept the Terms and Conditions of Use/i })",
+      "fallbacks": [
+        "locator('input[type=\"checkbox\"]').first()"
+      ],
+      "healingHistory": []
+    },
+
+    "clausesCheckbox": {
+      "primary": "getByRole('checkbox', { name: /I expressly accept the following clauses/i })",
+      "fallbacks": [
+        "locator('input[type=\"checkbox\"]').nth(1)"
+      ],
+      "healingHistory": []
+    },
+
+    "registerBtn": {
+      "primary": "getByRole('button', { name: 'Register' })",
+      "fallbacks": [
+        "locator('button[type=\"submit\"]')",
+        "getByText('Register').last()"
+      ],
+      "healingHistory": []
+    }
+  }
+}
